@@ -21,7 +21,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) {
  *
  * @package 第三方账号登录
  * @author 司白画
- * @version 1.5.0
+ * @version 1.5.1
  * @link https://blog.sibh.cn
  */
 class Plugin implements PluginInterface
@@ -82,7 +82,7 @@ class Plugin implements PluginInterface
             ['1' => _t('启用'), '0' => _t('关闭')],
             '1',
             _t('启用 OpenID Connect 登录'),
-            _t('使用 pan.sibh.cn 的统一账号登录本博客')
+            _t('使用 OpenID Connect 统一账号登录本博客')
         );
         $form->addInput($passportEnable);
 
@@ -112,6 +112,15 @@ class Plugin implements PluginInterface
             _t('OpenID Connect 提供方根地址，插件会自动读取 <code>/.well-known/openid-configuration</code>')
         );
         $form->addInput($passportBase);
+
+        $pinEndpoints = new Element\Radio(
+            'pinEndpoints',
+            ['1' => _t('跟随'), '0' => _t('不跟随')],
+            '1',
+            _t('端点域名跟随服务地址'),
+            _t('服务端的发现文档可能仍发布着另一个域名的端点，选「跟随」会把授权、令牌等地址的域名换成上面的服务地址，路径与参数不变。服务地址带子路径时此选项不生效')
+        );
+        $form->addInput($pinEndpoints);
 
         $passportClientId = new Element\Text(
             'passportClientId',

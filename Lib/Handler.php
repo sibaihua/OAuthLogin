@@ -237,7 +237,7 @@ class Handler
 
         $options = Options::alloc();
         $base = rtrim(Url::rewrite((string) $options->pluginUrl), '/') . '/OAuthLogin';
-        $version = '?v=1.5.0';
+        $version = '?v=1.5.1';
 
         $payload = json_encode(
             ['providers' => $items],

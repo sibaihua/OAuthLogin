@@ -38,6 +38,7 @@ class Settings
             'passportClientId'     => 'ecd1a1d0-d7e1-463d-9cae-1a7def1de83c',
             'passportClientSecret' => '',
             'passportScopes'       => 'openid email profile',
+            'pinEndpoints'         => '1',
 
             // QQ 互联
             'qqEnable'     => '0',

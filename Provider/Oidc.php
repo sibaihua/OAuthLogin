@@ -81,7 +81,71 @@ class Oidc extends AbstractProvider
             $this->meta = $fallback;
         }
 
+        // 服务端往往只登记了一个主域名，发现文档里的端点仍指向主域名；
+        // 这时按用户填写的根地址改写域名，保证浏览器停在配置的域名上。
+        if ('1' === (string) $this->settings->pinEndpoints) {
+            foreach (self::$endpointKeys as $key) {
+                if (!empty($this->meta[$key])) {
+                    $this->meta[$key] = $this->align($this->meta[$key]);
+                }
+            }
+        }
+
         return $this->meta;
+    }
+
+    /**
+     * 发现文档中需要对齐域名的端点
+     *
+     * @var array
+     */
+    private static $endpointKeys = [
+        'authorization_endpoint',
+        'token_endpoint',
+        'userinfo_endpoint',
+        'user_info_endpoint',
+        'end_session_endpoint',
+        'jwks_uri',
+    ];
+
+    /**
+     * 把端点地址的「协议 + 域名 + 端口」换成配置的根地址，路径与参数保持不变
+     *
+     * @param string $url
+     * @return string
+     */
+    private function align($url)
+    {
+        $url = (string) $url;
+        $base = parse_url($this->base());
+        $part = parse_url($url);
+
+        if (empty($base['host']) || empty($part['host'])) {
+            return $url;
+        }
+
+        // 根地址带路径前缀（如 /sso）时不改写，避免把前缀拼错
+        if (!empty($base['path']) && '/' !== $base['path']) {
+            return $url;
+        }
+
+        if (strtolower($part['host']) === strtolower($base['host'])) {
+            return $url;
+        }
+
+        $out = $base['scheme'] . '://' . $base['host'];
+
+        if (!empty($base['port'])) {
+            $out .= ':' . $base['port'];
+        }
+
+        $out .= isset($part['path']) ? $part['path'] : '';
+
+        if (isset($part['query'])) {
+            $out .= '?' . $part['query'];
+        }
+
+        return $out;
     }
 
     public function authorizeUrl($state, $redirectUri)
